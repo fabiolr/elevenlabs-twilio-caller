@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+*.mp3
+*.wav
+*.audio
+*.raw
+*.log
+*.sqlite
+*.db
+transcripts/
+profile.txt

@@ -1,0 +1,92 @@
+{
+  "_comment": "Ready-to-register ElevenLabs webhook tool definitions (POST /v1/convai/tools with {\"tool_config\": <entry>}). Replace <RELAY_HOST> with your deployed relay host (e.g. relay.example.com) and <ELEVENLABS_SECRET_ID> with the ElevenLabs workspace secret holding CALLER_RELAY_SECRET.",
+  "tools": [
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "ask_owner",
+        "description": "Use when the person on the call asks for information you do not have (a one-time code, an account detail, a decision) or you need an answer from the owner before continuing. Ask them to hold for a moment, then call this tool. If status is 'answered', use the answer. If status is 'pending', ask them to hold a moment longer and call check_owner_reply with the returned request_id. If status is 'expired', say you will check and call back, then wrap up politely. Never read the request_id aloud.",
+        "response_timeout_secs": 30,
+        "pre_tool_speech": "force",
+        "execution_mode": "immediate",
+        "api_schema": {
+          "url": "https://<RELAY_HOST>/v1/ask-owner",
+          "method": "POST",
+          "content_type": "application/json",
+          "request_headers": {
+            "X-Caller-Relay-Secret": {
+              "secret_id": "<ELEVENLABS_SECRET_ID>"
+            }
+          },
+          "request_body_schema": {
+            "type": "object",
+            "required": [
+              "conversation_id",
+              "question"
+            ],
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "dynamic_variable": "system__conversation_id"
+              },
+              "question": {
+                "type": "string",
+                "description": "Exactly what the other party is asking for, in one short sentence."
+              },
+              "context": {
+                "type": "string",
+                "description": "Brief context: who is on the call and why the information is needed."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "otp",
+                  "detail",
+                  "decision",
+                  "other"
+                ],
+                "description": "Type of information requested."
+              },
+              "target_id": {
+                "type": "string",
+                "dynamic_variable": "target_id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "check_owner_reply",
+        "description": "Use after ask_owner returned status 'pending'. Pass the request_id from that response. If still 'pending', keep the other party on hold politely and call again. Stop after about 4 minutes total (or when status is 'expired'): say you will check and call back, then wrap up politely. Never read the request_id aloud.",
+        "response_timeout_secs": 30,
+        "pre_tool_speech": "force",
+        "execution_mode": "immediate",
+        "api_schema": {
+          "url": "https://<RELAY_HOST>/v1/check-owner-reply",
+          "method": "POST",
+          "content_type": "application/json",
+          "request_headers": {
+            "X-Caller-Relay-Secret": {
+              "secret_id": "<ELEVENLABS_SECRET_ID>"
+            }
+          },
+          "request_body_schema": {
+            "type": "object",
+            "required": [
+              "request_id"
+            ],
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "description": "The request_id returned by ask_owner."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

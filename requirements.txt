@@ -1,0 +1,3 @@
+# Runtime: Python 3.10+ standard library only (dial.py and relay/ have no third-party dependencies).
+# Optional, for running the relay tests:
+pytest>=7
